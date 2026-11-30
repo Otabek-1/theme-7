@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Raqobat va monopoliya — 3D Interaktiv Taqdimot</title>
+<title>Raqobat va monopoliya</title>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
@@ -27,31 +27,21 @@ html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
 body{
   background:var(--bg);
   color:var(--fg);
-  font:17px/1.55 'Instrument Serif',Georgia,serif;
+  font:17px/1.6 'Instrument Serif',Georgia,serif;
   overflow-x:hidden;
 }
-/* Ambient spotlight + subtle film grain */
 body:before{
   content:"";
   position:fixed;
   inset:0;
   z-index:1;
   pointer-events:none;
-  background:radial-gradient(620px circle at var(--mx) var(--my),rgba(255,75,31,.12),transparent 62%);
-}
-body:after{
-  content:"";
-  position:fixed;
-  inset:0;
-  z-index:1;
-  pointer-events:none;
-  opacity:.035;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background:radial-gradient(540px circle at var(--mx) var(--my),rgba(217,180,90,.055),transparent 65%);
 }
 #webgl,canvas#c{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 main{position:relative;z-index:2}
 
-.big{font-family:Anton,Impact,'Arial Narrow',sans-serif;text-transform:uppercase;line-height:.88;letter-spacing:-.01em}
+.big{font-family:Anton,Impact,'Arial Narrow',sans-serif;text-transform:uppercase;line-height:.9;letter-spacing:-.01em}
 .mono{font:700 11px/1.4 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mu)}
 .ac{color:var(--ac)}
 .go{color:var(--go)}
@@ -59,134 +49,113 @@ main{position:relative;z-index:2}
 section{position:relative;padding:14vh 6vw}
 .pin{height:300vh;padding:0}
 .pin>.st{position:sticky;top:0;height:100vh;overflow:hidden}
-p.t{max-width:46ch;font-size:clamp(18px,1.6vw,23px)}
+p.t{max-width:46ch;font-size:clamp(18px,1.55vw,22px);color:#dfd9c8}
 
-#bar{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--go),var(--ac));width:0;z-index:12;box-shadow:0 0 12px var(--ac)}
+#bar{position:fixed;left:0;top:0;height:2px;background:var(--ac);width:0;z-index:12;opacity:.85}
 nav{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:8;display:flex;flex-direction:column;gap:10px}
-nav i{width:6px;height:6px;border-radius:50%;background:var(--mu);opacity:.5;transition:.3s}
-nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px var(--ac)}
+nav i{width:5px;height:5px;border-radius:50%;background:var(--mu);opacity:.4;transition:.3s}
+nav i.on{background:var(--ac);opacity:1;transform:scale(1.6)}
 
-.rv{opacity:0;transform:translateY(40px);filter:blur(8px);transition:1s cubic-bezier(.2,.7,.2,1)}
-.rv.in{opacity:1;transform:none;filter:none}
+.rv{opacity:0;transform:translateY(26px);transition:.85s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
 
-/* Cutout 3D-shaded floating visuals */
+/* Subtle Cutout Architectural Silhouettes */
 .cutout-wrap{
   position:relative;
   display:grid;
   place-items:center;
-  perspective:1200px;
+  perspective:1000px;
   pointer-events:none;
 }
 .cutout{
   width:100%;
   height:auto;
-  filter:drop-shadow(0 28px 34px rgba(0,0,0,.82)) drop-shadow(0 0 26px rgba(255,75,31,.20));
+  filter:drop-shadow(0 22px 28px rgba(0,0,0,.75));
   transform-style:preserve-3d;
-  animation:cutFloat 6.5s ease-in-out infinite;
+  animation:gentleFloat 9s ease-in-out infinite;
   will-change:transform;
 }
-.cutout.alt{animation-delay:-3.2s;animation-duration:7.4s}
-@keyframes cutFloat{
-  0%,100%{transform:translateY(0px) rotateZ(-1.2deg)}
-  50%{transform:translateY(-18px) rotateZ(1.5deg)}
+.cutout.alt{animation-delay:-4.5s}
+@keyframes gentleFloat{
+  0%,100%{transform:translateY(0px)}
+  50%{transform:translateY(-10px)}
 }
-@keyframes slowSpin{
-  from{transform:rotate(0deg)}
-  to{transform:rotate(360deg)}
-}
-@keyframes revSpin{
-  from{transform:rotate(360deg)}
-  to{transform:rotate(0deg)}
-}
-.spin-cw{transform-origin:center;transform-box:fill-box;animation:slowSpin 22s linear infinite}
-.spin-ccw{transform-origin:center;transform-box:fill-box;animation:revSpin 16s linear infinite}
 
-/* prev / next controls */
+/* Minimal prev / next controls */
 .fab{
   position:fixed;
   bottom:calc(3vh + env(safe-area-inset-bottom,0px));
   z-index:10;
-  width:clamp(60px,4.8vw,88px);
-  height:clamp(60px,4.8vw,88px);
+  width:clamp(44px,3.6vw,56px);
+  height:clamp(44px,3.6vw,56px);
   border-radius:50%;
-  border:1px solid #ece6d655;
-  background:#0b0a0888;
-  backdrop-filter:blur(16px);
-  -webkit-backdrop-filter:blur(16px);
+  border:1px solid #ece6d633;
+  background:#0b0a0899;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
   color:var(--fg);
-  font-size:clamp(20px,1.8vw,30px);
+  font-size:clamp(14px,1.2vw,18px);
   cursor:pointer;
   display:grid;
   place-items:center;
-  transition:.35s;
-  box-shadow:inset 0 1px #ffffff2a,0 10px 30px rgba(0,0,0,.6);
+  transition:.25s ease;
 }
-.fab:hover,.fab:active{background:var(--ac);border-color:var(--ac);color:#0b0a08;transform:scale(1.08)}
-.fab.off{opacity:.22;pointer-events:none}
-.fab#nx{right:3vw;animation:pl 2.4s infinite}
+.fab:hover,.fab:active{border-color:var(--ac);color:var(--ac);background:#161410}
+.fab.off{opacity:.2;pointer-events:none}
+.fab#nx{right:3vw}
 .fab#pv{left:3vw}
-@keyframes pl{0%{box-shadow:0 0 0 0 #ff4b1f66}70%,100%{box-shadow:0 0 0 22px #ff4b1f00}}
 
-/* fullscreen + 3D stage indicator */
+/* Fullscreen toggle */
 #fs{
   position:fixed;
   top:calc(14px + env(safe-area-inset-top,0px));
   right:16px;
   z-index:10;
-  width:36px;
-  height:36px;
-  border:1px solid #ece6d633;
-  background:#0b0a0899;
-  backdrop-filter:blur(10px);
+  width:34px;
+  height:34px;
+  border:1px solid #ece6d626;
+  background:#0b0a0888;
   color:var(--fg);
-  opacity:.55;
+  opacity:.4;
   cursor:pointer;
   display:grid;
   place-items:center;
-  transition:.3s;
-  border-radius:4px;
+  transition:.25s;
+  border-radius:3px;
 }
-#fs:hover,#fs:focus-visible{opacity:1;border-color:var(--ac);color:var(--ac)}
-#fs svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
-
-#hud3d{
-  position:fixed;
-  top:calc(16px + env(safe-area-inset-top,0px));
-  right:62px;
-  z-index:9;
-  padding:7px 12px;
-  border:1px solid #ece6d626;
-  background:#0b0a0888;
-  backdrop-filter:blur(10px);
-  border-radius:999px;
-  display:flex;
-  align-items:center;
-  gap:8px;
-  font:700 10px/1 'JetBrains Mono',monospace;
-  letter-spacing:.14em;
-  text-transform:uppercase;
-  color:var(--fg);
-}
-#hud3d i{width:7px;height:7px;border-radius:50%;background:var(--ac);box-shadow:0 0 10px var(--ac);display:inline-block}
+#fs:hover,#fs:focus-visible{opacity:.95;border-color:var(--ac);color:var(--ac)}
+#fs svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
 
 /* HERO */
 .hero .st{display:flex;flex-direction:column;justify-content:center;padding:0 6vw}
 .hero-art{
   position:absolute;
-  right:4vw;
+  right:6vw;
   top:50%;
-  width:min(40vw,520px);
-  transform:translateY(-50%) translate3d(calc(var(--p)*12vw),calc(var(--p)*-8vh),0) rotateY(var(--ry)) rotateX(var(--rx));
-  opacity:calc(1 - var(--p)*1.35);
+  width:min(34vw,430px);
+  transform:translateY(-50%) translate3d(calc(var(--p)*8vw),calc(var(--p)*-5vh),0) rotateY(var(--ry)) rotateX(var(--rx));
+  opacity:calc(.72 - var(--p)*1.1);
   z-index:1;
 }
-.h1{font-size:clamp(66px,17.5vw,290px);white-space:nowrap;position:relative;z-index:2;text-shadow:0 20px 50px rgba(0,0,0,.75)}
-.w1{transform:translateX(calc(var(--p)*-14vw));opacity:calc(1 - var(--p)*1.5);letter-spacing:calc(var(--p)*.08em)}
+.h1{font-size:clamp(66px,17.5vw,290px);white-space:nowrap;position:relative;z-index:2}
+.w1{transform:translateX(calc(var(--p)*-12vw));opacity:calc(1 - var(--p)*1.5);letter-spacing:calc(var(--p)*.06em)}
 .w2{color:var(--ac);clip-path:inset(0 calc((1 - var(--p)*1.3)*100%) 0 0);margin-top:-.08em;font-size:clamp(48px,13.5vw,230px)}
-.hq{position:absolute;left:6vw;bottom:9vh;max-width:56ch;font-style:italic;font-size:clamp(15px,1.4vw,20px);opacity:calc(1 - var(--p)*2);z-index:2;background:linear-gradient(90deg,#0b0a08cc,transparent);padding:.6rem .8rem;border-left:2px solid var(--ac)}
+.hq{
+  position:absolute;
+  left:6vw;
+  bottom:8vh;
+  max-width:56ch;
+  font-style:italic;
+  font-size:clamp(15px,1.4vw,20px);
+  color:#cfc8b6;
+  opacity:calc(1 - var(--p)*2);
+  z-index:2;
+  padding-left:1rem;
+  border-left:1px solid #ece6d644;
+}
 
 /* COLLISION */
-.col.pin{height:420vh}
+.col.pin{height:400vh}
 .col .st{display:grid;grid-template-columns:1fr 1fr}
 .col .half{
   position:relative;
@@ -194,22 +163,22 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
   flex-direction:column;
   justify-content:center;
   padding:5vw;
-  border:1px solid #ece6d622;
+  border:1px solid #ece6d61a;
   overflow:hidden;
   opacity:min(1,max(0,calc(var(--p)*7)),max(0,calc(1 - (var(--p) - .62)*7)));
 }
-.col .a{transform:translateX(calc(max(0,calc((.3 - var(--p))/.3))*-60%));background:linear-gradient(135deg,#d9b45a0d,transparent)}
-.col .b{transform:translateX(calc(max(0,calc((.3 - var(--p))/.3))*60%));background:linear-gradient(225deg,#ff4b1f18,transparent)}
+.col .a{transform:translateX(calc(max(0,calc((.3 - var(--p))/.3))*-55%))}
+.col .b{transform:translateX(calc(max(0,calc((.3 - var(--p))/.3))*55%));background:#ff4b1f09}
 .col .half h3{font-size:clamp(26px,4.2vw,76px);overflow-wrap:anywhere;position:relative;z-index:2}
 .col .half p,.col .half .mono{position:relative;z-index:2}
 .col-cutout{
   position:absolute;
-  width:min(26vw,340px);
-  opacity:.85;
+  width:min(20vw,250px);
+  opacity:.35;
   z-index:1;
 }
-.col .a .col-cutout{right:-2vw;bottom:4vh}
-.col .b .col-cutout{left:-2vw;top:4vh}
+.col .a .col-cutout{right:2vw;bottom:5vh}
+.col .b .col-cutout{left:2vw;top:5vh}
 .core{
   position:absolute;
   inset:0;
@@ -218,65 +187,55 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
   text-align:center;
   pointer-events:none;
   opacity:max(0,min(1,calc((var(--p) - .74)*6)));
-  transform:scale(calc(.9 + var(--p)*.1));
+  transform:scale(calc(.94 + var(--p)*.06));
   z-index:3;
 }
-.core .big{font-size:clamp(34px,7vw,126px);color:var(--fg);text-shadow:0 18px 60px #000}
+.core .big{font-size:clamp(34px,7vw,124px);color:var(--fg)}
 .core .big b{color:var(--ac);font-weight:400}
-.core-sub{margin-top:1rem;max-width:44ch;font-size:clamp(16px,1.3vw,20px);color:#cfc8b6}
+.core-sub{margin-top:.8rem;max-width:44ch;font-size:clamp(16px,1.3vw,19px);color:var(--mu)}
 
 /* FUNCTIONS */
 .fn{display:grid;grid-template-columns:1.1fr 1fr;gap:5vw;align-items:center;min-height:100vh}
-.fl button{display:flex;gap:1.5vw;align-items:baseline;width:100%;background:none;border:0;border-top:1px solid #ece6d633;color:var(--mu);text-align:left;cursor:pointer;padding:.55vw 0;transition:.4s}
+.fl button{display:flex;gap:1.5vw;align-items:baseline;width:100%;background:none;border:0;border-top:1px solid #ece6d626;color:var(--mu);text-align:left;cursor:pointer;padding:.55vw 0;transition:.3s}
 .fl button b{font:700 12px 'JetBrains Mono';color:var(--ac)}
-.fl button span{font-size:clamp(28px,4.4vw,70px)}
-.fl button.on,.fl button:hover{color:var(--fg);padding-left:2vw}
+.fl button span{font-size:clamp(28px,4.4vw,68px)}
+.fl button.on,.fl button:hover{color:var(--fg);padding-left:1.5vw}
 .glass{
-  position:relative;
-  overflow:hidden;
-  backdrop-filter:blur(20px);
-  -webkit-backdrop-filter:blur(20px);
-  background:linear-gradient(155deg,#ece6d614,#0b0a08aa);
-  border:1px solid #ece6d633;
-  padding:2.4rem;
-  border-radius:4px;
-  box-shadow:inset 0 1px #ffffff2a,0 24px 60px rgba(0,0,0,.6);
-  transform-style:preserve-3d;
-  transition:transform .25s ease-out,border-color .3s;
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  background:#ece6d60a;
+  border:1px solid #ece6d624;
+  padding:2.2rem;
+  border-radius:3px;
+  transition:border-color .3s;
 }
-.glass:hover{border-color:#ff4b1f66}
-.fn-orb{
-  width:86px;
-  height:86px;
-  margin-bottom:1.2rem;
-  filter:drop-shadow(0 12px 18px rgba(0,0,0,.7));
-  transition:transform .6s cubic-bezier(.2,.8,.2,1);
-}
+.glass:hover{border-color:#ece6d644}
 
 /* FLOW */
 .flow .st{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5vw;padding:0 6vw}
-.bars{height:60vh;display:flex;gap:6vw;align-items:flex-end;border-bottom:1px solid var(--fg);position:relative}
-.bar{flex:1;background:linear-gradient(180deg,#ff6f47,var(--ac));position:relative;border-radius:4px 4px 0 0;box-shadow:0 0 30px rgba(255,75,31,.25)}
-.bar:nth-child(2){background:linear-gradient(180deg,#f3d27a,var(--go));box-shadow:0 0 30px rgba(217,180,90,.2)}
-.bar em{position:absolute;top:-2.2em;left:0;font:700 11px 'JetBrains Mono';letter-spacing:.1em;white-space:nowrap;font-style:normal}
-.avg{position:absolute;left:-2vw;right:-2vw;bottom:50%;border-top:1px dashed var(--fg)}
+.bars{height:58vh;display:flex;gap:6vw;align-items:flex-end;border-bottom:1px solid #ece6d666;position:relative}
+.bar{flex:1;background:var(--ac);position:relative;border-radius:2px 2px 0 0;opacity:.9}
+.bar:nth-child(2){background:var(--go)}
+.bar em{position:absolute;top:-2.2em;left:0;font:700 11px 'JetBrains Mono';letter-spacing:.1em;white-space:nowrap;font-style:normal;color:#cfc8b6}
+.avg{position:absolute;left:-2vw;right:-2vw;bottom:50%;border-top:1px dashed #ece6d688}
 .avg span{position:absolute;right:0;top:-1.6em}
-.ph{transition:.5s;opacity:.25}.ph.on{opacity:1}
+.ph{transition:.4s;opacity:.25}.ph.on{opacity:1}
 
-/* FOUR FORMS WITH 3D CUTOUT MODELS */
+/* FOUR FORMS WITH SUBTLE CUTOUT SILHOUETTES */
 .step{
   min-height:100vh;
   display:grid;
-  grid-template-columns:1.1fr .9fr;
+  grid-template-columns:1.15fr .85fr;
   gap:4vw;
   align-items:center;
   padding:0 6vw;
 }
 .step>div.txt{max-width:min(48ch,90vw)}
-.step h3{font-size:clamp(44px,7.5vw,132px);margin:.15em 0}
+.step h3{font-size:clamp(44px,7.5vw,130px);margin:.15em 0}
 .step-model{
-  width:min(36vw,430px);
+  width:min(28vw,340px);
   justify-self:center;
+  opacity:.55;
 }
 
 /* 3D RING */
@@ -291,106 +250,101 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
   flex-direction:column;
   justify-content:flex-end;
   backface-visibility:visible;
-  background:linear-gradient(160deg,#ece6d61f,#0b0a08cc);
-  border:1px solid #ece6d644;
-  border-radius:4px;
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
-  box-shadow:0 20px 40px rgba(0,0,0,.6);
+  background:linear-gradient(160deg,#ece6d614,#0b0a08d8);
+  border:1px solid #ece6d633;
+  border-radius:3px;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
 }
-.rc.u{border-color:var(--ac);background:linear-gradient(160deg,#ff4b1f26,#0b0a08cc)}
+.rc.u{border-color:#ff4b1f88}
 .rc b{font:400 clamp(24px,2.2vw,34px)/1 Anton;text-transform:uppercase;margin:.3rem 0}
 .rc p{font-size:15px;color:#cfc8b6}
 .rt{position:absolute;left:6vw;top:7vh;z-index:3}
 
 /* FAIR / UNFAIR */
-.fair{position:relative;height:78vh;overflow:hidden;border:1px solid #ece6d633;border-radius:4px;user-select:none}
+.fair{position:relative;height:76vh;overflow:hidden;border:1px solid #ece6d62a;border-radius:3px;user-select:none}
 .fair .L,.fair .R{position:absolute;inset:0;padding:5vw;display:flex;flex-direction:column;justify-content:center}
 .fair .R{background:var(--ac);color:#0b0a08;clip-path:inset(0 0 0 var(--k,50%))}
-.fair .L{background:linear-gradient(135deg,#131812,#0b0a08)}
-.fair h3{font-size:clamp(50px,9vw,150px);position:relative;z-index:2}
+.fair .L{background:#10130f}
+.fair h3{font-size:clamp(50px,9vw,146px);position:relative;z-index:2}
 .fair ul{list-style:none;padding:0;max-width:48ch;margin-top:1rem;font-size:clamp(16px,1.4vw,20px);position:relative;z-index:2}
-.fair li{padding:.4rem 0;border-top:1px solid currentColor;opacity:.92}
+.fair li{padding:.4rem 0;border-top:1px solid currentColor;opacity:.9}
 .fair .R ul,.fair .R h3{margin-left:auto;text-align:right}
 .fair input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:4}
-.fair .line{position:absolute;top:0;bottom:0;left:var(--k,50%);width:2px;background:var(--fg);z-index:3}
-.fair .line:after{content:"⇆";position:absolute;top:50%;left:-19px;width:38px;height:38px;border-radius:50%;background:var(--fg);color:#000;display:grid;place-items:center;font-style:normal;box-shadow:0 4px 20px rgba(0,0,0,.6)}
-.fair-bg-art{position:absolute;width:min(30vw,360px);opacity:.22;pointer-events:none;z-index:1}
-.fair .L .fair-bg-art{right:6vw;top:50%;transform:translateY(-50%)}
-.fair .R .fair-bg-art{left:6vw;top:50%;transform:translateY(-50%)}
+.fair .line{position:absolute;top:0;bottom:0;left:var(--k,50%);width:1px;background:var(--fg);z-index:3}
+.fair .line:after{content:"⇆";position:absolute;top:50%;left:-17px;width:34px;height:34px;border-radius:50%;background:var(--fg);color:#000;display:grid;place-items:center;font-size:13px}
 
 /* TABS */
-.tabs{display:flex;gap:1rem;flex-wrap:wrap;margin:1.5rem 0}
-.tabs button,.chips button{font:700 12px 'JetBrains Mono';letter-spacing:.12em;text-transform:uppercase;color:var(--fg);background:none;border:1px solid #ece6d655;padding:.8rem 1.2rem;cursor:pointer;transition:.3s;border-radius:2px}
+.tabs{display:flex;gap:.8rem;flex-wrap:wrap;margin:1.5rem 0}
+.tabs button,.chips button{font:700 11px 'JetBrains Mono';letter-spacing:.12em;text-transform:uppercase;color:var(--fg);background:none;border:1px solid #ece6d63a;padding:.75rem 1.1rem;cursor:pointer;transition:.25s;border-radius:2px}
 .tabs button.on,.chips button.on,.tabs button:hover,.chips button:hover{background:var(--ac);border-color:var(--ac);color:#0b0a08}
 .tp{display:none;grid-template-columns:1fr 1fr;gap:4vw}.tp.on{display:grid}
-.tp h4{font-size:clamp(36px,5vw,84px);font-weight:400;font-family:Anton,Impact,sans-serif;text-transform:uppercase;line-height:.95}
+.tp h4{font-size:clamp(36px,5vw,82px);font-weight:400;font-family:Anton,Impact,sans-serif;text-transform:uppercase;line-height:.95}
 
 /* HORIZONTAL TRACKS */
 .hs .st{display:flex;align-items:center}
 .trk{display:flex;gap:3vw;padding:0 6vw;will-change:transform}
 .hp{
   position:relative;
-  flex:0 0 min(78vw,1020px);
+  flex:0 0 min(78vw,1000px);
   height:74vh;
   display:flex;
   flex-direction:column;
   justify-content:center;
-  border-left:1px solid #ece6d644;
+  border-left:1px solid #ece6d62e;
   padding:0 3vw;
 }
-.hp h3{font-size:clamp(40px,7vw,120px);margin:.2em 0}
+.hp h3{font-size:clamp(40px,7vw,118px);margin:.2em 0}
 .hp-cutout{
   position:absolute;
   right:2vw;
-  top:4vh;
-  width:min(22vw,270px);
-  opacity:.92;
+  top:5vh;
+  width:min(18vw,210px);
+  opacity:.4;
 }
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
-.g3 div{border-top:2px solid var(--ac);padding-top:.8rem;background:#0b0a0866;padding:.9rem;backdrop-filter:blur(8px)}
-.g3 b{font:400 clamp(24px,2.6vw,42px)/1 Anton;text-transform:uppercase;display:block;margin-bottom:.4rem}
+.g3 div{border-top:1px solid var(--ac);padding:.9rem;background:#0b0a0888;backdrop-filter:blur(6px)}
+.g3 b{font:400 clamp(24px,2.5vw,40px)/1 Anton;text-transform:uppercase;display:block;margin-bottom:.4rem}
 .g3 p{font-size:15px;color:#cfc8b6}
 .chain{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:1rem 0;font:700 11px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.08em}
-.chain span{border:1px solid var(--ac);padding:.5rem .8rem;background:#0b0a0899}
+.chain span{border:1px solid #ece6d644;padding:.45rem .75rem;background:#0b0a0899}
+.chain span.ac{border-color:var(--ac)}
 .chain i{color:var(--ac);font-style:normal}
-.yr{font:400 clamp(90px,15vw,260px)/.85 Anton;color:transparent;-webkit-text-stroke:1px var(--fg)}
+.yr{font:400 clamp(90px,15vw,250px)/.85 Anton;color:transparent;-webkit-text-stroke:1px #ece6d688}
 .yr.u{-webkit-text-stroke-color:var(--ac)}
 
 /* SCALE & END */
 .sc{display:grid;grid-template-columns:1fr 1fr;gap:6vw;min-height:100vh;align-items:center}
-.sc .num{font:400 clamp(160px,30vw,520px)/.8 Anton;color:var(--ac)}
-.sc ol{padding-left:1.2rem;font-size:clamp(17px,1.5vw,22px)}
-.sc li{padding:.7rem 0;border-top:1px solid #ece6d633}
+.sc .num{font:400 clamp(160px,30vw,500px)/.8 Anton;color:var(--ac);opacity:.9}
+.sc ol{padding-left:1.2rem;font-size:clamp(17px,1.5vw,21px);color:#dfd9c8}
+.sc li{padding:.7rem 0;border-top:1px solid #ece6d626}
 .end{min-height:140vh;text-align:center;display:grid;place-items:center}
-.end .big{font-size:clamp(50px,11vw,200px)}
+.end .big{font-size:clamp(50px,11vw,190px)}
 .def-box{
   margin:2rem auto 0;
-  max-width:58ch;
-  padding:1.4rem 1.8rem;
-  border:1px solid #d9b45a55;
-  background:#0b0a08aa;
-  backdrop-filter:blur(12px);
-  border-radius:4px;
-  font-size:clamp(16px,1.3vw,19px);
-  color:#dfd8c8;
+  max-width:56ch;
+  padding:1.2rem 1.6rem;
+  border:1px solid #ece6d62a;
+  background:#0b0a0899;
+  font-size:clamp(15px,1.25vw,18px);
+  color:#cfc8b6;
 }
 
 @media(max-width:860px){
-  nav,#hud3d{display:none}
+  nav{display:none}
   .fn,.flow .st,.sc,.tp.on,.step{grid-template-columns:1fr}
   .col .st{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
   .g3{grid-template-columns:1fr}
   .hp{flex-basis:88vw}
   .bars{height:34vh}
   .glass{padding:1.2rem}
-  .hero-art{width:56vw;right:2vw;top:24%;opacity:.45}
-  .step-model{width:54vw;order:-1}
-  .hp-cutout{width:130px;top:1vh;right:1vw;opacity:.45}
+  .hero-art{width:52vw;right:2vw;top:24%;opacity:.35}
+  .step-model{width:46vw;order:-1;opacity:.4}
+  .hp-cutout{width:110px;opacity:.3}
 }
 @media(prefers-reduced-motion:reduce){
-  .rv{transition:none;opacity:1;transform:none;filter:none}
-  .cutout,.spin-cw,.spin-ccw{animation:none}
+  .rv{transition:none;opacity:1;transform:none}
+  .cutout{animation:none}
 }
 </style>
 </head>
@@ -399,7 +353,6 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
 <div id="webgl"></div>
 <canvas id="c"></canvas>
 
-<div id="hud3d"><i></i><span id="hud-txt">3D MODEL · SOF RAQOBAT</span></div>
 <button id="fs" aria-label="To‘liq ekran" title="To‘liq ekran (F)">
   <svg viewBox="0 0 24 24"><path id="fsi" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
 </button>
@@ -409,59 +362,32 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
 
 <main>
 <!-- 0 · OPENING -->
-<section class="pin hero" data-p data-stage="1" data-label="3D · BOZOR MUVOZANATI">
+<section class="pin hero" data-p data-stage="1">
   <div class="st">
     <div class="mono" style="position:absolute;top:6vh;left:6vw">7-mavzu · Iqtisodiyot nazariyasi</div>
 
-    <!-- Cutout 3D-shaded Sculpture: Economic Equilibrium Scale & Monolith -->
+    <!-- Minimal Cutout Architectural Scale -->
     <div class="cutout-wrap hero-art" aria-hidden="true">
-      <svg class="cutout" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg class="cutout" viewBox="0 0 400 400" fill="none">
         <defs>
-          <linearGradient id="gold3d" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fff0bd"/>
-            <stop offset="45%" stop-color="#d9b45a"/>
-            <stop offset="100%" stop-color="#6e5318"/>
+          <linearGradient id="subStone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#26221c"/>
+            <stop offset="100%" stop-color="#0f0e0b"/>
           </linearGradient>
-          <linearGradient id="verm3d" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#ff8c6b"/>
-            <stop offset="50%" stop-color="#ff4b1f"/>
-            <stop offset="100%" stop-color="#6b1400"/>
-          </linearGradient>
-          <linearGradient id="obs3d" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#3a352d"/>
-            <stop offset="50%" stop-color="#171511"/>
-            <stop offset="100%" stop-color="#070605"/>
-          </linearGradient>
-          <radialGradient id="glowCore" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#ff4b1f" stop-opacity="0.55"/>
-            <stop offset="100%" stop-color="#ff4b1f" stop-opacity="0"/>
-          </radialGradient>
         </defs>
-        <circle cx="210" cy="210" r="175" fill="url(#glowCore)"/>
-        <!-- Orbiting geometric ring -->
-        <ellipse cx="210" cy="215" rx="172" ry="54" transform="rotate(-18 210 215)" stroke="url(#gold3d)" stroke-width="2" stroke-dasharray="10 7"/>
-        <ellipse cx="210" cy="215" rx="145" ry="42" transform="rotate(24 210 215)" stroke="#ece6d655" stroke-width="1.2"/>
-        <!-- Central 3D Monolith Prism -->
-        <polygon points="210,48 265,110 245,345 175,345 155,110" fill="url(#obs3d)" stroke="url(#gold3d)" stroke-width="2"/>
-        <polygon points="210,48 265,110 210,135" fill="#ffffff18"/>
-        <polygon points="210,135 265,110 245,345 210,345" fill="#00000044"/>
-        <!-- Balance Beam -->
-        <rect x="64" y="138" width="292" height="10" rx="5" transform="rotate(-7 210 143)" fill="url(#gold3d)"/>
-        <circle cx="210" cy="143" r="16" fill="url(#verm3d)" stroke="#fff0bd" stroke-width="2"/>
-        <!-- Left Pan: Free Market Sphere -->
-        <line x1="82" y1="158" x2="62" y2="230" stroke="#d9b45a" stroke-width="1.6"/>
-        <line x1="82" y1="158" x2="106" y2="230" stroke="#d9b45a" stroke-width="1.6"/>
-        <path d="M52 230 Q84 256 116 230 Z" fill="url(#gold3d)"/>
-        <circle cx="84" cy="210" r="24" fill="url(#gold3d)"/>
-        <circle cx="76" cy="202" r="7" fill="#fff7dc" opacity="0.7"/>
-        <!-- Right Pan: Monopoly Cube -->
-        <line x1="338" y1="128" x2="314" y2="205" stroke="#ff4b1f" stroke-width="1.6"/>
-        <line x1="338" y1="128" x2="362" y2="205" stroke="#ff4b1f" stroke-width="1.6"/>
-        <path d="M304 205 Q338 232 372 205 Z" fill="url(#verm3d)"/>
-        <polygon points="338,154 366,170 366,200 338,214 310,200 310,170" fill="url(#verm3d)" stroke="#ffd2c4" stroke-width="1.2"/>
-        <!-- Base Pedestal -->
-        <ellipse cx="210" cy="352" rx="88" ry="18" fill="url(#gold3d)"/>
-        <ellipse cx="210" cy="348" rx="64" ry="11" fill="url(#obs3d)"/>
+        <ellipse cx="200" cy="205" rx="165" ry="48" transform="rotate(-14 200 205)" stroke="#d9b45a" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="6 6"/>
+        <polygon points="200,52 246,105 230,330 170,330 154,105" fill="url(#subStone)" stroke="#ece6d6" stroke-opacity="0.32" stroke-width="1.2"/>
+        <line x1="74" y1="148" x2="326" y2="120" stroke="#d9b45a" stroke-opacity="0.75" stroke-width="2"/>
+        <circle cx="200" cy="134" r="8" fill="#ff4b1f" fill-opacity="0.85"/>
+        <!-- Left sphere -->
+        <line x1="88" y1="146" x2="72" y2="212" stroke="#ece6d6" stroke-opacity="0.35" stroke-width="1"/>
+        <line x1="88" y1="146" x2="104" y2="212" stroke="#ece6d6" stroke-opacity="0.35" stroke-width="1"/>
+        <circle cx="88" cy="202" r="20" fill="url(#subStone)" stroke="#d9b45a" stroke-opacity="0.6" stroke-width="1.2"/>
+        <!-- Right prism -->
+        <line x1="312" y1="122" x2="296" y2="188" stroke="#ece6d6" stroke-opacity="0.35" stroke-width="1"/>
+        <line x1="312" y1="122" x2="328" y2="188" stroke="#ece6d6" stroke-opacity="0.35" stroke-width="1"/>
+        <rect x="294" y="162" width="36" height="36" rx="4" fill="url(#subStone)" stroke="#ff4b1f" stroke-opacity="0.65" stroke-width="1.2"/>
+        <ellipse cx="200" cy="336" rx="74" ry="13" fill="url(#subStone)" stroke="#ece6d6" stroke-opacity="0.25" stroke-width="1"/>
       </svg>
     </div>
 
@@ -473,28 +399,17 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
 </section>
 
 <!-- 1 · CONTENT -->
-<section class="pin col" data-p data-stage="1" data-label="3D · MANFAATLAR TO‘QNASHUVI">
+<section class="pin col" data-p data-stage="1">
   <div class="st">
     <div class="half a">
       <div class="mono">Birinchi tomon · Foyda</div>
       <h3 class="big">Ishlab<br>chiqaruvchilar</h3>
       <p class="t">Sarflangan xarajat birligi evaziga ko‘proq <b class="ac">foyda</b>: qulay bozorlar, arzon xomashyo, energiya va ishchi kuchi uchun kurash. Resurs yetkazib beruvchilar esa o‘z resurslarini yuqori narxda sotishga intiladi.</p>
-      <!-- Cutout 3D Golden Gear Sculpture -->
       <div class="cutout-wrap col-cutout" aria-hidden="true">
-        <svg class="cutout" viewBox="0 0 280 280" fill="none">
-          <defs>
-            <linearGradient id="gearG" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#fff2c2"/>
-              <stop offset="55%" stop-color="#d9b45a"/>
-              <stop offset="100%" stop-color="#5c4310"/>
-            </linearGradient>
-          </defs>
-          <g class="spin-cw">
-            <circle cx="140" cy="140" r="82" stroke="url(#gearG)" stroke-width="24" stroke-dasharray="22 14"/>
-            <circle cx="140" cy="140" r="64" fill="#16130e" stroke="url(#gearG)" stroke-width="6"/>
-            <circle cx="140" cy="140" r="26" fill="url(#gearG)"/>
-          </g>
-          <circle cx="215" cy="70" r="24" fill="url(#gearG)" opacity="0.85"/>
+        <svg class="cutout" viewBox="0 0 240 240" fill="none">
+          <circle cx="120" cy="120" r="76" stroke="#d9b45a" stroke-width="1.5" stroke-dasharray="12 8"/>
+          <circle cx="120" cy="120" r="46" stroke="#ece6d6" stroke-opacity="0.5" stroke-width="1.2"/>
+          <circle cx="120" cy="120" r="12" fill="#d9b45a" fill-opacity="0.6"/>
         </svg>
       </div>
     </div>
@@ -503,19 +418,10 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
       <div class="mono">Ikkinchi tomon · Naflilik</div>
       <h3 class="big">Iste’molchilar</h3>
       <p class="t">Sarflangan har bir so‘m evaziga ko‘proq <b class="ac">naflilik</b>: arzon va sifatli tovar hamda xizmatlarga ega bo‘lish uchun kurash.</p>
-      <!-- Cutout 3D Crystal Gem Sculpture -->
       <div class="cutout-wrap col-cutout" aria-hidden="true">
-        <svg class="cutout alt" viewBox="0 0 280 280" fill="none">
-          <defs>
-            <linearGradient id="gemV" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#ffb199"/>
-              <stop offset="45%" stop-color="#ff4b1f"/>
-              <stop offset="100%" stop-color="#4d0d00"/>
-            </linearGradient>
-          </defs>
-          <polygon points="140,28 232,96 196,242 84,242 48,96" fill="url(#gemV)" stroke="#ece6d6aa" stroke-width="2"/>
-          <polygon points="140,28 190,104 140,242 90,104" fill="#ffffff22"/>
-          <polygon points="48,96 90,104 140,242 84,242" fill="#00000033"/>
+        <svg class="cutout alt" viewBox="0 0 240 240" fill="none">
+          <polygon points="120,26 202,88 170,206 70,206 38,88" stroke="#ff4b1f" stroke-width="1.5"/>
+          <polygon points="120,26 164,94 120,206 76,94" stroke="#ece6d6" stroke-opacity="0.4" stroke-width="1"/>
         </svg>
       </div>
     </div>
@@ -530,29 +436,17 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
 </section>
 
 <!-- 2 · FUNCTIONS -->
-<section class="fn" data-stage="1" data-label="3D · RAQOBAT VAZIFALARI">
+<section class="fn" data-stage="1">
   <div class="fl rv" id="fl"></div>
-  <div class="glass rv" id="fn-card">
-    <svg class="fn-orb" id="fn-orb" viewBox="0 0 100 100" fill="none">
-      <defs>
-        <linearGradient id="orbG" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#ff8a6b"/>
-          <stop offset="50%" stop-color="#ff4b1f"/>
-          <stop offset="100%" stop-color="#d9b45a"/>
-        </linearGradient>
-      </defs>
-      <circle cx="50" cy="50" r="42" stroke="#ece6d633" stroke-width="1.5" stroke-dasharray="6 4"/>
-      <polygon points="50,12 84,32 84,68 50,88 16,68 16,32" fill="url(#orbG)" opacity="0.9"/>
-      <circle cx="50" cy="50" r="14" fill="#0b0a08" stroke="#ece6d6" stroke-width="2"/>
-    </svg>
+  <div class="glass rv">
     <div class="mono" id="fn-n"></div>
     <h3 class="big" id="fn-t" style="font-size:clamp(34px,4vw,64px);margin:.3em 0"></h3>
-    <p id="fn-d" style="font-size:clamp(18px,1.5vw,22px)"></p>
+    <p id="fn-d" style="font-size:clamp(18px,1.5vw,22px);color:#dfd9c8"></p>
   </div>
 </section>
 
 <!-- 3 · SCALE -->
-<section class="pin flow" data-p data-stage="1" data-label="3D · KAPITAL OQIMI">
+<section class="pin flow" data-p data-stage="1">
   <div class="st">
     <div>
       <div class="mono">Miqyosiga ko‘ra</div>
@@ -569,7 +463,7 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
   </div>
 </section>
 
-<section class="sc" data-stage="1" data-label="3D · TARMOQ ICHIDAGI RAQOBAT">
+<section class="sc" data-stage="1">
   <div>
     <div class="num rv">2</div>
     <div class="mono">Raqobat miqyosi bo‘yicha turlari</div>
@@ -584,98 +478,84 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
   </div>
 </section>
 
-<!-- 4 · FOUR FORMS WITH 3D CUTOUT SCULPTURES -->
+<!-- 4 · FOUR FORMS -->
 <div class="mono" style="padding:10vh 6vw 0">Bir tarmoq ichidagi raqobatning to‘rt shakli</div>
 
-<div class="step" data-stage="1" data-label="3D · 01 SOF RAQOBAT">
+<div class="step" data-stage="1">
   <div class="rv txt">
     <div class="mono">01 · Erkin bozor</div>
     <h3 class="big">Sof<br>raqobat</h3>
     <p class="t">Juda ko‘p sotuvchi va xaridor, bir xil mahsulot. Alohida korxona narx ustidan nazorat o‘rnata olmaydi; tarmoqqa kirish va chiqish erkin, jiddiy to‘siqlar yo‘q.</p>
   </div>
-  <!-- Cutout 01: Harmonic Constellation of Equal Spheres -->
   <div class="cutout-wrap step-model rv" aria-hidden="true">
-    <svg class="cutout" viewBox="0 0 360 360" fill="none">
-      <circle cx="180" cy="180" r="135" stroke="#ece6d644" stroke-width="1.5" stroke-dasharray="8 8" class="spin-cw"/>
-      <circle cx="180" cy="180" r="88" stroke="#d9b45a66" stroke-width="1.5" class="spin-ccw"/>
-      <g fill="url(#gold3d)">
-        <circle cx="180" cy="45" r="18"/><circle cx="315" cy="180" r="18"/>
-        <circle cx="180" cy="315" r="18"/><circle cx="45" cy="180" r="18"/>
-        <circle cx="275" cy="85" r="14"/><circle cx="275" cy="275" r="14"/>
-        <circle cx="85" cy="275" r="14"/><circle cx="85" cy="85" r="14"/>
-        <circle cx="180" cy="92" r="12"/><circle cx="268" cy="180" r="12"/>
-        <circle cx="180" cy="268" r="12"/><circle cx="92" cy="180" r="12"/>
-        <circle cx="180" cy="180" r="16"/>
+    <svg class="cutout" viewBox="0 0 320 320" fill="none">
+      <circle cx="160" cy="160" r="115" stroke="#ece6d6" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="5 5"/>
+      <circle cx="160" cy="160" r="72" stroke="#d9b45a" stroke-opacity="0.45" stroke-width="1"/>
+      <g fill="#ece6d6" fill-opacity="0.75">
+        <circle cx="160" cy="45" r="7"/><circle cx="275" cy="160" r="7"/>
+        <circle cx="160" cy="275" r="7"/><circle cx="45" cy="160" r="7"/>
+        <circle cx="241" cy="79" r="6"/><circle cx="241" cy="241" r="6"/>
+        <circle cx="79" cy="241" r="6"/><circle cx="79" cy="79" r="6"/>
+        <circle cx="160" cy="160" r="8" fill="#d9b45a"/>
       </g>
     </svg>
   </div>
 </div>
 
-<div class="step" data-stage="2" data-label="3D · 02 MONOPOLISTIK RAQOBAT">
+<div class="step" data-stage="2">
   <div class="rv txt">
     <div class="mono">02 · Tabaqalashuv</div>
     <h3 class="big">Monopolistik<br>raqobat</h3>
     <p class="t">Bir turdagi mahsulotning o‘nlab ishlab chiqaruvchisi. Har biri mahsulotini tabaqalashtirib (sifat, shakl, qadoq, sotish sharoiti) o‘z mahsulotining monopol ishlab chiqaruvchisiga aylanadi.</p>
   </div>
-  <!-- Cutout 02: Differentiated Faceted Prisms -->
   <div class="cutout-wrap step-model rv" aria-hidden="true">
-    <svg class="cutout alt" viewBox="0 0 360 360" fill="none">
-      <polygon points="180,35 235,95 180,155 125,95" fill="url(#gold3d)" stroke="#fff2c2" stroke-width="1.5"/>
-      <polygon points="275,120 330,180 275,240 220,180" fill="url(#verm3d)" stroke="#ffd2c4" stroke-width="1.5"/>
-      <polygon points="180,205 235,265 180,325 125,265" fill="url(#obs3d)" stroke="#d9b45a" stroke-width="2"/>
-      <polygon points="85,120 140,180 85,240 30,180" fill="#ece6d6" stroke="#ff4b1f" stroke-width="2"/>
-      <circle cx="180" cy="180" r="32" fill="url(#verm3d)" stroke="#ece6d6" stroke-width="2"/>
+    <svg class="cutout alt" viewBox="0 0 320 320" fill="none">
+      <polygon points="160,36 206,86 160,136 114,86" fill="url(#subStone)" stroke="#d9b45a" stroke-width="1.3"/>
+      <polygon points="244,114 294,160 244,206 194,160" fill="url(#subStone)" stroke="#ff4b1f" stroke-width="1.3"/>
+      <polygon points="160,184 206,234 160,284 114,234" fill="url(#subStone)" stroke="#ece6d6" stroke-opacity="0.6" stroke-width="1.3"/>
+      <polygon points="76,114 126,160 76,206 26,160" fill="url(#subStone)" stroke="#d9b45a" stroke-opacity="0.7" stroke-width="1.3"/>
+      <circle cx="160" cy="160" r="18" fill="#171511" stroke="#ff4b1f" stroke-width="1.5"/>
     </svg>
   </div>
 </div>
 
-<div class="step" data-stage="3" data-label="3D · 03 OLIGOPOLIYA">
+<div class="step" data-stage="3">
   <div class="rv txt">
     <div class="mono">03 · Kam sonli gigantlar</div>
     <h3 class="big">Oligo&shy;poliya</h3>
     <p class="t">Tarmoqda hukmronlik qiluvchi nisbatan kam sonli korxona. Po‘lat, mis, alyuminiy — bir xil; avtomobillar, kir yuvish vositalari, sigaretlar — tabaqalashgan. Hech bir firma narx siyosatini mustaqil o‘zgartirishga botina olmaydi.</p>
   </div>
-  <!-- Cutout 03: Four Interlocking Monolith Pillars -->
   <div class="cutout-wrap step-model rv" aria-hidden="true">
-    <svg class="cutout" viewBox="0 0 360 360" fill="none">
-      <!-- Tension links -->
-      <line x1="115" y1="115" x2="245" y2="115" stroke="#ff4b1f" stroke-width="3"/>
-      <line x1="245" y1="115" x2="245" y2="245" stroke="#ff4b1f" stroke-width="3"/>
-      <line x1="245" y1="245" x2="115" y2="245" stroke="#ff4b1f" stroke-width="3"/>
-      <line x1="115" y1="245" x2="115" y2="115" stroke="#ff4b1f" stroke-width="3"/>
-      <line x1="115" y1="115" x2="245" y2="245" stroke="#d9b45a" stroke-width="1.5" stroke-dasharray="6 6"/>
-      <line x1="245" y1="115" x2="115" y2="245" stroke="#d9b45a" stroke-width="1.5" stroke-dasharray="6 6"/>
-      <!-- 4 Pillars -->
-      <rect x="75" y="75" width="80" height="80" rx="12" fill="url(#obs3d)" stroke="url(#gold3d)" stroke-width="3"/>
-      <rect x="205" y="75" width="80" height="80" rx="12" fill="url(#verm3d)" stroke="#ffd2c4" stroke-width="2"/>
-      <rect x="205" y="205" width="80" height="80" rx="12" fill="url(#obs3d)" stroke="url(#gold3d)" stroke-width="3"/>
-      <rect x="75" y="205" width="80" height="80" rx="12" fill="url(#gold3d)" stroke="#fff2c2" stroke-width="2"/>
+    <svg class="cutout" viewBox="0 0 320 320" fill="none">
+      <rect x="96" y="96" width="128" height="128" stroke="#ff4b1f" stroke-opacity="0.45" stroke-width="1.2"/>
+      <line x1="96" y1="96" x2="224" y2="224" stroke="#d9b45a" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="4 4"/>
+      <line x1="224" y1="96" x2="96" y2="224" stroke="#d9b45a" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="4 4"/>
+      <rect x="64" y="64" width="64" height="64" rx="8" fill="url(#subStone)" stroke="#ece6d6" stroke-opacity="0.55" stroke-width="1.3"/>
+      <rect x="192" y="64" width="64" height="64" rx="8" fill="url(#subStone)" stroke="#ff4b1f" stroke-width="1.4"/>
+      <rect x="192" y="192" width="64" height="64" rx="8" fill="url(#subStone)" stroke="#ece6d6" stroke-opacity="0.55" stroke-width="1.3"/>
+      <rect x="64" y="192" width="64" height="64" rx="8" fill="url(#subStone)" stroke="#d9b45a" stroke-width="1.3"/>
     </svg>
   </div>
 </div>
 
-<div class="step" data-stage="4" data-label="3D · 04 SOF MONOPOLIYA">
+<div class="step" data-stage="4">
   <div class="rv txt">
     <div class="mono">04 · Yakkahukmronlik</div>
     <h3 class="big ac">Sof<br>monopoliya</h3>
     <p class="t">Tarmoq bitta korxonadan iborat: yagona ishlab chiqaruvchi, taklif hajmi va narx ustidan sezilarli nazorat. Sof shakllar real hayotda kam uchraydi.</p>
   </div>
-  <!-- Cutout 04: Crowned Obsidian Citadel -->
   <div class="cutout-wrap step-model rv" aria-hidden="true">
-    <svg class="cutout alt" viewBox="0 0 360 360" fill="none">
-      <circle cx="180" cy="180" r="150" fill="url(#glowCore)"/>
-      <ellipse cx="180" cy="230" rx="145" ry="38" stroke="url(#verm3d)" stroke-width="4"/>
-      <polygon points="180,38 258,125 232,300 128,300 102,125" fill="url(#obs3d)" stroke="url(#verm3d)" stroke-width="3"/>
-      <polygon points="180,38 258,125 180,158" fill="#ff4b1f33"/>
-      <!-- Crown spire -->
-      <polygon points="145,56 162,24 180,48 198,24 215,56" fill="url(#gold3d)"/>
-      <circle cx="180" cy="158" r="18" fill="url(#verm3d)" stroke="#fff2c2" stroke-width="2"/>
+    <svg class="cutout alt" viewBox="0 0 320 320" fill="none">
+      <ellipse cx="160" cy="204" rx="126" ry="30" stroke="#ff4b1f" stroke-opacity="0.55" stroke-width="1.5"/>
+      <polygon points="160,42 224,112 204,268 116,268 96,112" fill="url(#subStone)" stroke="#ff4b1f" stroke-width="1.6"/>
+      <line x1="160" y1="42" x2="160" y2="268" stroke="#ece6d6" stroke-opacity="0.2" stroke-width="1"/>
+      <circle cx="160" cy="142" r="10" fill="#ff4b1f"/>
     </svg>
   </div>
 </div>
 
 <!-- 3D RING -->
-<section class="pin ring" data-p data-stage="3" data-label="3D · SAKKIZ TUR XARITASI">
+<section class="pin ring" data-p data-stage="3">
   <div class="st">
     <div class="rt">
       <div class="mono">Raqobat turlari xaritasi</div>
@@ -686,7 +566,7 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
 </section>
 
 <!-- 5 · FAIR / UNFAIR -->
-<section data-stage="2" data-label="3D · HALOL VA G‘IRROM RAQOBAT">
+<section data-stage="2">
   <div class="mono">Raqobatlashuv usullari</div>
   <h2 class="big" style="font-size:clamp(40px,6vw,100px);margin:.2em 0 .5em">Halol yoki g‘irrom — chiziqni suring</h2>
   <div class="fair" id="fair">
@@ -699,10 +579,6 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
         <li>Boqimandalik, befarqlik, ko‘zbo‘yamachilikka barham beradi</li>
         <li>Qarindosh-urug‘chilik, oshna-og‘aynigarchilik, ma’muriy-buyruqbozlikni tan olmaydi</li>
       </ul>
-      <svg class="fair-bg-art" viewBox="0 0 240 240" fill="none">
-        <circle cx="120" cy="120" r="96" stroke="#d9b45a" stroke-width="6"/>
-        <path d="M78 122 L108 152 L166 90" stroke="#d9b45a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
     </div>
     <div class="R">
       <div class="mono" style="color:#0b0a08">G‘irrom raqobat</div>
@@ -713,10 +589,6 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
         <li>Yetakchi mutaxassislarni og‘dirib olish</li>
         <li>Narxni keskin pasaytirish</li>
       </ul>
-      <svg class="fair-bg-art" viewBox="0 0 240 240" fill="none">
-        <circle cx="120" cy="120" r="96" stroke="#0b0a08" stroke-width="6"/>
-        <path d="M84 84 L156 156 M156 84 L84 156" stroke="#0b0a08" stroke-width="12" stroke-linecap="round"/>
-      </svg>
     </div>
     <div class="line"></div>
     <input type="range" min="8" max="92" value="50" id="rg" aria-label="Halol / g‘irrom">
@@ -724,7 +596,7 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
 </section>
 
 <!-- 6 · PRICE / NON-PRICE -->
-<section data-stage="2" data-label="3D · NARX VA NARXSIZ USULLAR">
+<section data-stage="2">
   <div class="mono">Raqobat usullari</div>
   <div class="tabs" id="tabs">
     <button class="on" data-t="0">Narx vositasida</button>
@@ -748,20 +620,18 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
 </section>
 
 <!-- 7 · MONOPOLY HORIZONTAL -->
-<section class="pin hs" data-p data-h data-stage="4" data-label="3D · MONOPOLIYA TUZILISHI">
+<section class="pin hs" data-p data-h data-stage="4">
   <div class="st">
     <div class="trk">
       <div class="hp">
         <div class="mono">Monopoliya</div>
         <h3 class="big">monos <span class="ac">+</span> poleo<br><span style="font-size:.4em">yagona · sotaman</span></h3>
         <p class="t">Yirik korxonalar (firma, korporatsiyalar) birlashmalari: monopol yuqori narx → monopol yuqori foyda; tarmoqlar, bozorlar va makroiqtisodiyot ustidan hukmronlik.</p>
-        <!-- Cutout 3D Capital Concentration Pyramid -->
         <div class="cutout-wrap hp-cutout" aria-hidden="true">
-          <svg class="cutout" viewBox="0 0 260 260" fill="none">
-            <polygon points="130,22 238,215 22,215" fill="url(#obs3d)" stroke="url(#gold3d)" stroke-width="2.5"/>
-            <polygon points="130,22 184,118 76,118" fill="url(#verm3d)"/>
-            <line x1="56" y1="158" x2="204" y2="158" stroke="#d9b45a" stroke-width="2"/>
-            <circle cx="130" cy="78" r="12" fill="#fff2c2"/>
+          <svg class="cutout" viewBox="0 0 220 220" fill="none">
+            <polygon points="110,20 198,185 22,185" fill="url(#subStone)" stroke="#d9b45a" stroke-opacity="0.6" stroke-width="1.3"/>
+            <line x1="66" y1="102" x2="154" y2="102" stroke="#ff4b1f" stroke-width="1.3"/>
+            <line x1="44" y1="144" x2="176" y2="144" stroke="#ece6d6" stroke-opacity="0.35" stroke-width="1"/>
           </svg>
         </div>
       </div>
@@ -803,8 +673,8 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
       <div class="hp">
         <div class="mono">Sun’iy monopoliya shakllari</div>
         <div class="chips tabs" id="chips"></div>
-        <div class="glass" style="min-height:9rem">
-          <p id="chd" style="font-size:clamp(18px,1.6vw,23px)"></p>
+        <div class="glass" style="min-height:8.5rem">
+          <p id="chd" style="font-size:clamp(18px,1.55vw,22px);color:#dfd9c8"></p>
         </div>
       </div>
     </div>
@@ -812,7 +682,7 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
 </section>
 
 <!-- 8 · PROS & CONS -->
-<section class="sc" data-stage="4" data-label="3D · IJOBIY VA SALBIY TOMONLAR">
+<section class="sc" data-stage="4">
   <div>
     <div class="num rv">2<span style="color:var(--fg)">:</span>4</div>
     <div class="mono">Ijobiy va salbiy tomonlari</div>
@@ -831,19 +701,17 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
 </section>
 
 <!-- 9 · LAW TIMELINE -->
-<section class="pin hs" data-p data-h data-stage="2" data-label="3D · MONOPOLIYAGA QARSHI QONUNCHILIK">
+<section class="pin hs" data-p data-h data-stage="2">
   <div class="st">
     <div class="trk">
       <div class="hp">
         <div class="mono ac">Monopoliyaga qarshi siyosat</div>
         <h3 class="big">Davlat<br>tartibga soladi</h3>
         <p class="t">Bugun deyarli barcha mamlakatlarda monopoliyalarni davlat tomonidan tartibga solish qo‘llanadi. Asosi — monopoliyaga qarshi qonunchilik.</p>
-        <!-- Cutout Antitrust Shield & Gavel -->
         <div class="cutout-wrap hp-cutout" aria-hidden="true">
-          <svg class="cutout alt" viewBox="0 0 260 260" fill="none">
-            <path d="M130 22 L218 58 V132 C218 186 180 222 130 242 C80 222 42 186 42 132 V58 Z" fill="url(#obs3d)" stroke="url(#gold3d)" stroke-width="3"/>
-            <rect x="88" y="96" width="84" height="28" rx="6" transform="rotate(-28 130 110)" fill="url(#verm3d)"/>
-            <rect x="124" y="106" width="12" height="78" rx="4" transform="rotate(-28 130 145)" fill="url(#gold3d)"/>
+          <svg class="cutout alt" viewBox="0 0 220 220" fill="none">
+            <path d="M110 22 L184 52 V112 C184 158 152 188 110 204 C68 188 36 158 36 112 V52 Z" fill="url(#subStone)" stroke="#d9b45a" stroke-opacity="0.65" stroke-width="1.4"/>
+            <path d="M84 114 L102 132 L138 92" stroke="#ff4b1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
       </div>
@@ -861,7 +729,7 @@ nav i.on{background:var(--ac);opacity:1;transform:scale(1.9);box-shadow:0 0 10px
 </section>
 
 <!-- 10 · END -->
-<section class="end" data-stage="2" data-label="3D · XULOSA">
+<section class="end" data-stage="2">
   <div>
     <div class="mono rv">Xulosa</div>
     <div class="big rv" style="margin:.3em 0">Raqobat —<br><span class="ac">samaradorlik</span><br>va resurslar<br>optimal taqsimoti</div>
@@ -891,7 +759,7 @@ const CH=[
   ["Konsern","Rasmiy mustaqil, ko‘p tarmoqli korxonalar majmui; bosh tashkilot moliyaviy nazorat qiladi. Eng keng tarqalgan shakl."]
 ];
 
-let lastY=0,sv=0,stage=1,lastSt=1;
+let lastY=0,stage=1;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 
 /* ===== UI BUILD ===== */
@@ -907,7 +775,6 @@ function sel(i){
   $('#fn-n').textContent='Vazifa 0'+(i+1);
   $('#fn-t').textContent=FN[i][0];
   $('#fn-d').textContent=FN[i][1];
-  $('#fn-orb').style.transform=`rotate(${i*60}deg) scale(1.06)`;
 }
 sel(0);
 
@@ -929,16 +796,6 @@ $$('#tabs button').forEach(b=>b.onclick=()=>{
   $$('.tp').forEach((p,i)=>p.classList.toggle('on',i==b.dataset.t));
 });
 $('#rg').oninput=e=>$('#fair').style.setProperty('--k',e.target.value+'%');
-
-/* 3D Tilt on Function Glass Card */
-const fnCard=$('#fn-card');
-fnCard.addEventListener('pointermove',e=>{
-  const r=fnCard.getBoundingClientRect();
-  const dx=(e.clientX-r.left)/r.width-.5;
-  const dy=(e.clientY-r.top)/r.height-.5;
-  fnCard.style.transform=`perspective(900px) rotateY(${dx*12}deg) rotateX(${-dy*12}deg)`;
-});
-fnCard.addEventListener('pointerleave',()=>{fnCard.style.transform=''});
 
 /* Nav dots + reveal */
 const secs=$$('main>section'),nav=$('#nav');
@@ -965,18 +822,13 @@ $$('.rv').forEach(e=>io.observe(e));
 });
 
 /* ===== STAGE OBSERVER ===== */
-const hudTxt=$('#hud-txt');
-function setStage(el){
-  if(el.dataset.stage)stage=+el.dataset.stage;
-  if(el.dataset.label&&hudTxt)hudTxt.textContent=el.dataset.label;
-}
 const so=new IntersectionObserver(es=>es.forEach(e=>{
-  if(e.isIntersecting&&!e.target.hasAttribute('data-p'))setStage(e.target);
+  if(e.isIntersecting&&e.target.dataset.stage&&!e.target.hasAttribute('data-p'))stage=+e.target.dataset.stage;
 }),{rootMargin:'-45% 0px -45% 0px'});
 $$('[data-stage]').forEach(e=>so.observe(e));
 
 const sso=new IntersectionObserver(es=>es.forEach(e=>{
-  if(e.isIntersecting&&e.target.hasAttribute('data-p'))setStage(e.target);
+  if(e.isIntersecting&&e.target.hasAttribute('data-p'))stage=+e.target.dataset.stage;
 }),{rootMargin:'-45% 0px -45% 0px'});
 $$('[data-p]').forEach(e=>sso.observe(e));
 
@@ -985,17 +837,13 @@ const hs=$$('[data-h]');
 function setH(){hs.forEach(s=>{const t=$('.trk',s),w=t.scrollWidth-innerWidth;s.style.height=(w+innerHeight*1.2)+'px'})}
 function tick(){
   const y=scrollY,H=innerHeight;
-  sv=sv*.8+Math.abs(y-lastY)*.2;
   lastY=y;
   $('#bar').style.width=y/(document.body.scrollHeight-H)*100+'%';
   $$('[data-p]').forEach(s=>{
     const r=s.getBoundingClientRect(),p=cl(-r.top/(r.height-H));
     s.style.setProperty('--p',p);
     if(s.dataset.h!==undefined){const t=$('.trk',s);t.style.transform=`translate3d(${-p*(t.scrollWidth-innerWidth)}px,0,0)`}
-    if(s.classList.contains('hero')&&r.top<H*.5&&r.bottom>H*.5){
-      stage=p<.5?1:4;
-      if(hudTxt)hudTxt.textContent=p<.5?'3D · BOZOR MUVOZANATI':'3D · MONOPOL KUCH';
-    }
+    if(s.classList.contains('hero')&&r.top<H*.5&&r.bottom>H*.5)stage=p<.5?1:4;
     if(s.classList.contains('flow')){
       const a=cl(p*1.1);
       $('#b1').style.height=(25+a*25)+'%';
@@ -1010,101 +858,61 @@ function tick(){
 addEventListener('scroll',tick,{passive:true});
 addEventListener('resize',()=>{setH();tick()});
 
-const M={x:0,y:0,nx:0,ny:0};
+const M={nx:0,ny:0};
 addEventListener('pointermove',e=>{
   document.body.style.setProperty('--mx',e.clientX+'px');
   document.body.style.setProperty('--my',e.clientY+'px');
-  M.x=e.clientX;M.y=e.clientY;
   M.nx=(e.clientX/innerWidth-.5)*2;
   M.ny=(e.clientY/innerHeight-.5)*2;
-  document.documentElement.style.setProperty('--tx',(M.nx*26)+'deg');
-  document.documentElement.style.setProperty('--ry',(M.nx*16)+'deg');
-  document.documentElement.style.setProperty('--rx',(-M.ny*12)+'deg');
+  document.documentElement.style.setProperty('--tx',(M.nx*20)+'deg');
+  document.documentElement.style.setProperty('--ry',(M.nx*9)+'deg');
+  document.documentElement.style.setProperty('--rx',(-M.ny*7)+'deg');
 });
 
-/* ===== REAL-TIME THREE.JS 3D MARKET ENGINE ===== */
+/* ===== RESTRAINED AMBIENT THREE.JS SCENE ===== */
 (function init3D(){
   const box=$('#webgl');
   if(!window.THREE||!box)return;
   try{
     const scene=new THREE.Scene();
-    scene.fog=new THREE.FogExp2(0x0b0a08,0.022);
-    const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,0.1,120);
-    camera.position.set(0,0,26);
+    scene.fog=new THREE.FogExp2(0x0b0a08,0.03);
+    const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,100);
+    camera.position.set(0,0,28);
 
-    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
     renderer.setSize(innerWidth,innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
     box.appendChild(renderer.domElement);
 
-    /* Studio Lights */
-    scene.add(new THREE.AmbientLight(0xece6d6,0.55));
-    const keyLight=new THREE.PointLight(0xff4b1f,2.6,65);
-    keyLight.position.set(12,10,16);
-    scene.add(keyLight);
-
-    const rimLight=new THREE.DirectionalLight(0xd9b45a,1.6);
-    rimLight.position.set(-14,-8,10);
-    scene.add(rimLight);
-
     const root=new THREE.Group();
     scene.add(root);
 
-    /* Materials */
-    const matIvory=new THREE.MeshStandardMaterial({color:0xece6d6,roughness:0.35,metalness:0.65});
-    const matGold=new THREE.MeshStandardMaterial({color:0xd9b45a,roughness:0.25,metalness:0.85});
-    const matVerm=new THREE.MeshStandardMaterial({color:0xff4b1f,roughness:0.3,metalness:0.6,emissive:0x4a1000});
-    const matObs=new THREE.MeshStandardMaterial({color:0x1b1813,roughness:0.2,metalness:0.9});
+    /* Delicate wireframe & matte point materials */
+    const matIvory=new THREE.MeshBasicMaterial({color:0xece6d6,wireframe:true,transparent:true,opacity:0.22});
+    const matGold=new THREE.MeshBasicMaterial({color:0xd9b45a,wireframe:true,transparent:true,opacity:0.28});
+    const matVerm=new THREE.MeshBasicMaterial({color:0xff4b1f,wireframe:true,transparent:true,opacity:0.32});
 
-    /* 3D Nodes (morph across 4 economic stages) */
-    const COUNT=innerWidth<800?68:132;
-    const geos=[
-      new THREE.OctahedronGeometry(0.42,0),
-      new THREE.IcosahedronGeometry(0.44,0),
-      new THREE.DodecahedronGeometry(0.45,0),
-      new THREE.BoxGeometry(0.65,0.65,0.65)
-    ];
+    const COUNT=innerWidth<800?48:96;
+    const geo=new THREE.OctahedronGeometry(0.28,0);
     const nodes=[];
     for(let i=0;i<COUNT;i++){
-      const m=i%5===0?matGold:(i%7===0?matVerm:matIvory);
-      const mesh=new THREE.Mesh(geos[i%geos.length],m);
+      const m=i%6===0?matGold:(i%9===0?matVerm:matIvory);
+      const mesh=new THREE.Mesh(geo,m);
       const phi=Math.acos(1-2*(i+0.5)/COUNT);
       const theta=Math.PI*(1+Math.sqrt(5))*i;
-      mesh.position.set(Math.cos(theta)*Math.sin(phi)*14,Math.sin(theta)*Math.sin(phi)*10,(Math.random()-.5)*14);
+      mesh.position.set(Math.cos(theta)*Math.sin(phi)*14,Math.sin(theta)*Math.sin(phi)*10,(Math.random()-.5)*12);
       root.add(mesh);
-      nodes.push({
-        mesh,
-        phi,
-        theta,
-        seed:Math.random()*6.28,
-        spd:(Math.random()-.5)*0.02
-      });
+      nodes.push({mesh,phi,theta,seed:Math.random()*6.28,spd:(Math.random()-.5)*0.008});
     }
 
-    /* Central 3D Monopoly Core & Orbital Ring (visible in stages 3 & 4) */
-    const monoGroup=new THREE.Group();
-    const coreMesh=new THREE.Mesh(new THREE.OctahedronGeometry(3.4,1),matObs);
-    const wireMesh=new THREE.Mesh(
-      new THREE.OctahedronGeometry(3.55,1),
-      new THREE.MeshBasicMaterial({color:0xff4b1f,wireframe:true,transparent:true,opacity:0.45})
-    );
+    /* Subtle central wireframe ring for oligopoly/monopoly stages */
     const ringMesh=new THREE.Mesh(
-      new THREE.TorusGeometry(6.8,0.08,12,96),
-      new THREE.MeshBasicMaterial({color:0xd9b45a,transparent:true,opacity:0.55})
+      new THREE.TorusGeometry(6.4,0.025,8,96),
+      new THREE.MeshBasicMaterial({color:0xff4b1f,transparent:true,opacity:0.26})
     );
-    ringMesh.rotation.x=1.18;
-    ringMesh.rotation.y=0.25;
-    monoGroup.add(coreMesh,wireMesh,ringMesh);
-    monoGroup.scale.setScalar(0.01);
-    root.add(monoGroup);
-
-    /* Background Starfield Dust */
-    const starGeo=new THREE.BufferGeometry();
-    const starPos=new Float32Array(450*3);
-    for(let i=0;i<450*3;i++)starPos[i]=(Math.random()-.5)*65;
-    starGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));
-    const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xd9b45a,size:0.12,transparent:true,opacity:0.45}));
-    scene.add(stars);
+    ringMesh.rotation.x=1.2;
+    ringMesh.scale.setScalar(0.01);
+    root.add(ringMesh);
 
     addEventListener('resize',()=>{
       camera.aspect=innerWidth/innerHeight;
@@ -1113,78 +921,62 @@ addEventListener('pointermove',e=>{
     });
 
     const oligoAnchors=[
-      new THREE.Vector3(-5.2,3.4,1.5),
-      new THREE.Vector3(5.2,3.4,-1.5),
-      new THREE.Vector3(5.2,-3.4,1.5),
-      new THREE.Vector3(-5.2,-3.4,-1.5)
+      new THREE.Vector3(-4.8,3.1,1),
+      new THREE.Vector3(4.8,3.1,-1),
+      new THREE.Vector3(4.8,-3.1,1),
+      new THREE.Vector3(-4.8,-3.1,-1)
     ];
 
     let clock=0;
     function animate3D(){
-      clock+=0.012;
+      clock+=0.006;
       const mob=innerWidth<800;
-      const offsetX=mob?0:4.2;
-      root.position.x+=(offsetX-root.position.x)*0.05;
+      root.position.x+=((mob?0:4.5)-root.position.x)*0.03;
 
-      /* Smooth camera parallax */
-      camera.position.x+=(M.nx*2.4-camera.position.x)*0.04;
-      camera.position.y+=(-M.ny*1.8-camera.position.y)*0.04;
+      camera.position.x+=(M.nx*1.4-camera.position.x)*0.03;
+      camera.position.y+=(-M.ny*1.0-camera.position.y)*0.03;
       camera.lookAt(0,0,0);
 
-      root.rotation.y=clock*0.18+M.nx*0.35;
-      root.rotation.x=Math.sin(clock*0.3)*0.12+M.ny*0.2;
-      stars.rotation.y=-clock*0.04;
+      root.rotation.y=clock*0.12+M.nx*0.18;
+      root.rotation.x=Math.sin(clock*0.2)*0.06+M.ny*0.1;
 
-      /* Core scale based on stage */
-      const targetCore=stage===4?1.15:(stage===3?0.45:0.001);
-      const curS=monoGroup.scale.x+(targetCore-monoGroup.scale.x)*0.06;
-      monoGroup.scale.setScalar(curS);
-      coreMesh.rotation.y=-clock*0.5;
-      wireMesh.rotation.y=clock*0.35;
-      ringMesh.rotation.z=clock*0.4;
+      const targetRing=stage>=3?1.0:0.001;
+      const curS=ringMesh.scale.x+(targetRing-ringMesh.scale.x)*0.04;
+      ringMesh.scale.setScalar(curS);
+      ringMesh.rotation.z=clock*0.2;
 
       nodes.forEach((n,i)=>{
-        let tx=0,ty=0,tz=0,ts=1;
+        let tx=0,ty=0,tz=0;
         if(stage===1){
-          /* Sof raqobat: wide harmonic cloud */
-          const r=12.5+Math.sin(clock*1.4+n.seed)*1.5;
-          tx=Math.cos(n.theta+clock*0.2)*Math.sin(n.phi)*r;
-          ty=Math.sin(n.theta+clock*0.2)*Math.sin(n.phi)*r*0.72;
-          tz=Math.cos(n.phi)*r*0.7;
-          ts=0.85;
+          const r=13+Math.sin(clock+n.seed)*1.1;
+          tx=Math.cos(n.theta+clock*0.15)*Math.sin(n.phi)*r;
+          ty=Math.sin(n.theta+clock*0.15)*Math.sin(n.phi)*r*0.72;
+          tz=Math.cos(n.phi)*r*0.65;
         }else if(stage===2){
-          /* Monopolistik raqobat: 24 differentiated clusters */
           const gIdx=i%24;
-          const a=(gIdx/24)*Math.PI*2+clock*0.25;
-          const rad=7.5+(gIdx%3)*2.2;
-          tx=Math.cos(a)*rad+Math.cos(n.seed+clock)*0.9;
-          ty=Math.sin(a)*rad*0.7+Math.sin(n.seed+clock)*0.9;
-          tz=((gIdx%5)-2)*2.4;
-          ts=1.25;
+          const a=(gIdx/24)*Math.PI*2+clock*0.18;
+          const rad=7.8+(gIdx%3)*2;
+          tx=Math.cos(a)*rad+Math.cos(n.seed+clock)*0.7;
+          ty=Math.sin(a)*rad*0.7+Math.sin(n.seed+clock)*0.7;
+          tz=((gIdx%5)-2)*2;
         }else if(stage===3){
-          /* Oligopoliya: 4 tight giant clusters */
           const anc=oligoAnchors[i%4];
-          const a=n.seed+clock*0.9;
-          tx=anc.x+Math.cos(a)*1.8;
-          ty=anc.y+Math.sin(a)*1.8;
-          tz=anc.z+Math.sin(n.seed*2+clock)*1.6;
-          ts=1.45;
+          const a=n.seed+clock*0.5;
+          tx=anc.x+Math.cos(a)*1.6;
+          ty=anc.y+Math.sin(a)*1.6;
+          tz=anc.z+Math.sin(n.seed*2+clock)*1.3;
         }else{
-          /* Sof monopoliya: captured planetary ring around central monolith */
-          const a=(i/COUNT)*Math.PI*2+clock*0.65;
-          const rad=6.8+(i%5)*0.45;
+          const a=(i/COUNT)*Math.PI*2+clock*0.35;
+          const rad=6.4+(i%4)*0.35;
           tx=Math.cos(a)*rad;
-          ty=Math.sin(a)*rad*0.32;
+          ty=Math.sin(a)*rad*0.3;
           tz=Math.sin(a)*rad;
-          ts=0.95;
         }
-        n.mesh.position.x+=(tx-n.mesh.position.x)*0.05;
-        n.mesh.position.y+=(ty-n.mesh.position.y)*0.05;
-        n.mesh.position.z+=(tz-n.mesh.position.z)*0.05;
-        const s=n.mesh.scale.x+(ts-n.mesh.scale.x)*0.06;
-        n.mesh.scale.setScalar(s);
-        n.mesh.rotation.x+=0.015+n.spd;
-        n.mesh.rotation.y+=0.02+n.spd;
+        n.mesh.position.x+=(tx-n.mesh.position.x)*0.035;
+        n.mesh.position.y+=(ty-n.mesh.position.y)*0.035;
+        n.mesh.position.z+=(tz-n.mesh.position.z)*0.035;
+        n.mesh.rotation.x+=0.008+n.spd;
+        n.mesh.rotation.y+=0.01+n.spd;
       });
 
       renderer.render(scene,camera);
@@ -1193,30 +985,29 @@ addEventListener('pointermove',e=>{
     animate3D();
     $('#c').style.display='none';
   }catch(err){
-    /* Fallback to 2D canvas if WebGL unavailable */
     start2DFallback();
   }
 })();
 
-/* ===== 2D FALLBACK CANVAS (in case offline/no WebGL) ===== */
+/* ===== 2D FALLBACK CANVAS ===== */
 function start2DFallback(){
   const cv=$('#c'),g=cv.getContext('2d');
   let W,Hh,dpr;
-  const N=innerWidth<800?80:180,P=[];
-  const ST={1:{k:N,r:1.6,s:0,c:()=>'#ece6d6aa'},2:{k:24,r:2.6,s:70,c:j=>`hsl(${j*15},65%,62%)`},3:{k:4,r:3.4,s:120,c:j=>['#ff4b1f','#d9b45a','#ece6d6','#8a8474'][j]},4:{k:1,r:3.6,s:170,c:()=>'#ff4b1f'}};
+  const N=innerWidth<800?60:120,P=[];
   function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;Hh=innerHeight;cv.width=W*dpr;cv.height=Hh*dpr;g.setTransform(dpr,0,0,dpr,0,0)}
   size();
-  for(let i=0;i<N;i++)P.push({x:Math.random()*W,y:Math.random()*Hh,hx:Math.random(),hy:Math.random(),a:Math.random()*6.28,d:Math.sqrt(Math.random()),v:(Math.random()-.5)*.8,r:1.6});
+  for(let i=0;i<N;i++)P.push({x:Math.random()*W,y:Math.random()*Hh,hx:Math.random(),hy:Math.random(),a:Math.random()*6.28,d:Math.sqrt(Math.random()),v:(Math.random()-.5)*.4});
   let t=0;
   function frame(){
-    t+=.01;g.clearRect(0,0,W,Hh);
-    const S=ST[stage],mob=W<800,cx=mob?W/2:W*.68,cy=mob?Hh*.62:Hh/2;
+    t+=.008;g.clearRect(0,0,W,Hh);
+    const k=[0,N,24,4,1][stage],mob=W<800,cx=mob?W/2:W*.68,cy=mob?Hh*.62:Hh/2;
     P.forEach((p,i)=>{
       let tx,ty;
-      if(S.k>=N){tx=p.hx*W+Math.cos(t*p.v*3+p.a)*14;ty=p.hy*Hh+Math.sin(t*p.v*3+p.a)*14}
-      else{const R=Math.min(W,Hh)*.28,a=(i%S.k)/S.k*6.283+.5,an=p.a+t*p.v;tx=cx+Math.cos(a)*R+Math.cos(an)*p.d*S.s*.6;ty=cy+Math.sin(a)*R+Math.sin(an)*p.d*S.s*.6}
-      p.x+=(tx-p.x)*.05;p.y+=(ty-p.y)*.05;
-      g.fillStyle=S.c(i%S.k);g.beginPath();g.arc(p.x,p.y,S.r,0,6.283);g.fill();
+      if(k>=N){tx=p.hx*W+Math.cos(t*p.v*3+p.a)*12;ty=p.hy*Hh+Math.sin(t*p.v*3+p.a)*12}
+      else{const R=Math.min(W,Hh)*.26,a=(i%k)/k*6.283+.5,an=p.a+t*p.v;tx=cx+Math.cos(a)*R+Math.cos(an)*p.d*60;ty=cy+Math.sin(a)*R+Math.sin(an)*p.d*60}
+      p.x+=(tx-p.x)*.04;p.y+=(ty-p.y)*.04;
+      g.fillStyle=stage===4?'rgba(255,75,31,0.35)':'rgba(236,230,214,0.28)';
+      g.beginPath();g.arc(p.x,p.y,1.5,0,6.283);g.fill();
     });
     requestAnimationFrame(frame);
   }
@@ -1224,7 +1015,7 @@ function start2DFallback(){
   frame();
 }
 
-/* ===== BEAT NAVIGATION: buttons jump fact-to-fact with eased scroll ===== */
+/* ===== BEAT NAVIGATION ===== */
 const BEATS={hero:[0,.6],col:[.35,.92],flow:[.1,.5,.92],ring:[.05,.3,.55,.8]};
 function beats(){
   const T=[0],H=innerHeight;
@@ -1247,7 +1038,7 @@ function beats(){
 let dest=null,raf=0;
 function go(y){
   cancelAnimationFrame(raf);
-  const y0=scrollY,d=y-y0,dur=Math.min(2600,1400+Math.abs(d)*.4),t0=performance.now();
+  const y0=scrollY,d=y-y0,dur=Math.min(2400,1300+Math.abs(d)*.38),t0=performance.now();
   dest=y;
   const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
   (function s(n){
